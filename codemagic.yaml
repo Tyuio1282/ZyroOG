@@ -4,7 +4,9 @@ workflows:
     instance_type: mac_mini_m2
     max_build_duration: 30
     scripts:
-      - name: Build unsigned IPA
-        script: bash build.sh
+      - name: Build and zip IPA
+        script: |
+          bash build.sh
+          zip -q ZyroOG-unsigned.zip ZyroOG-unsigned.ipa
     artifacts:
-      - ZyroOG-unsigned.ipa
+      - ZyroOG-unsigned.zip
