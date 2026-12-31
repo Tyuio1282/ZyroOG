@@ -51,7 +51,7 @@ private struct ZyroHeader: View {
 
             VStack(alignment: .leading, spacing: 3) {
                 Text("ZYRO")
-                    .font(.title2.black())
+                    .font(.title2.weight(.black))
                     .tracking(2)
 
                 Text(subtitle)
@@ -101,7 +101,6 @@ struct CatalogView: View {
 
                 ScrollView {
                     VStack(alignment: .leading, spacing: 20) {
-
                         ZyroHeader(subtitle: "Legacy build library")
 
                         VStack(alignment: .leading, spacing: 8) {
@@ -153,7 +152,6 @@ struct CatalogView: View {
 
     private func buildCard(_ entry: CatalogEntry) -> some View {
         HStack(spacing: 14) {
-
             ZStack {
                 RoundedRectangle(cornerRadius: 13)
                     .fill(ZyroStyle.accent.opacity(0.12))
@@ -222,7 +220,6 @@ struct LibraryView: View {
 
                 ScrollView {
                     VStack(alignment: .leading, spacing: 18) {
-
                         ZyroHeader(subtitle: "Your personal builds")
 
                         SectionTitle(
@@ -336,7 +333,6 @@ struct LibraryView: View {
 
     private func buildRecordCard(_ record: BuildRecord) -> some View {
         VStack(alignment: .leading, spacing: 13) {
-
             HStack {
                 Image(systemName: "gamecontroller.fill")
                     .foregroundStyle(ZyroStyle.accent)
@@ -446,7 +442,6 @@ struct SetupView: View {
 
                 ScrollView {
                     VStack(alignment: .leading, spacing: 20) {
-
                         ZyroHeader(subtitle: "Configuration center")
 
                         SectionTitle(
