@@ -37,7 +37,7 @@ enum Patcher {
         }
         let raw = try MiniZip.readData(ipa, entry: pe)
         var fmt = PropertyListSerialization.PropertyListFormat.binary
-        guard var info = PropertyListSerialization.propertyList(from: raw, options: [], format: &fmt) as? [String: Any] else {
+        guard var info = try PropertyListSerialization.propertyList(from: raw, options: [], format: &fmt) as? [String: Any] else {
             throw ZipError.corrupt("Info.plist unreadable")
         }
         info["CFBundleDisplayName"] = "Zyro \(opts.version) \(opts.season)"
