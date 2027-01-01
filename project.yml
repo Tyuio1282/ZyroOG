@@ -20,9 +20,11 @@ targets:
   ZyroOG:
     type: application
     platform: iOS
-    sources: [ZyroOG]
+    sources:
+      - ZyroOG
     dependencies:
       - package: Supabase
+        product: Supabase
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.zyro.og.launcher
