@@ -16,11 +16,9 @@ final class StaffAccess: ObservableObject {
 
     func applyVerifiedRole(_ role: String?) {
         let normalized = role?.lowercased()
-
         isAuthorizedStaff = normalized == "admin" ||
             normalized == "moderator" ||
             normalized == "support"
-
         displayRole = isAuthorizedStaff ? (role ?? "Staff") : "Not verified"
     }
 
@@ -39,10 +37,12 @@ final class ZyroAuthModel: ObservableObject {
 
     @Published var email = ""
     @Published var password = ""
+    @Published var newPassword = ""
     @Published private(set) var isSignedIn = false
     @Published private(set) var signedInEmail = ""
     @Published var status = ""
     @Published private(set) var isLoading = false
+    @Published var isResettingPassword = false
 
     func restoreSession() async {
         do {
@@ -52,6 +52,18 @@ final class ZyroAuthModel: ObservableObject {
         } catch {
             isSignedIn = false
             signedInEmail = ""
+        }
+    }
+
+    func handleIncomingURL(_ url: URL) async {
+        guard url.scheme == "zyroog" else { return }
+
+        do {
+            try await client.auth.session(from: url)
+            isResettingPassword = true
+            status = "Enter your new password."
+        } catch {
+            status = "The reset link is invalid or expired. Request another one."
         }
     }
 
@@ -108,9 +120,31 @@ final class ZyroAuthModel: ObservableObject {
 
         do {
             try await client.auth.resetPasswordForEmail(
-                email: email.trimmingCharacters(in: .whitespacesAndNewlines)
+                email.trimmingCharacters(in: .whitespacesAndNewlines),
+                redirectTo: URL(string: "zyroog://reset-password")
             )
             status = "If an account exists, a password reset email will be sent."
+        } catch {
+            status = error.localizedDescription
+        }
+    }
+
+    func updatePassword() async {
+        guard newPassword.count >= 6 else {
+            status = "Your new password must be at least 6 characters."
+            return
+        }
+
+        isLoading = true
+        defer { isLoading = false }
+
+        do {
+            try await client.auth.update(user: UserAttributes(password: newPassword))
+            password = ""
+            newPassword = ""
+            isResettingPassword = false
+            isSignedIn = true
+            status = "Your password has been updated."
         } catch {
             status = error.localizedDescription
         }
@@ -164,7 +198,25 @@ struct AccountView: View {
                         }
 
                         VStack(alignment: .leading, spacing: 15) {
-                            if auth.isSignedIn {
+                            if auth.isResettingPassword {
+                                Text("CREATE NEW PASSWORD")
+                                    .font(.headline)
+                                    .foregroundStyle(.white)
+
+                                SecureField("New password", text: $auth.newPassword)
+                                    .padding(14)
+                                    .background(.white.opacity(0.08))
+                                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                                    .foregroundStyle(.white)
+
+                                Button {
+                                    Task { await auth.updatePassword() }
+                                } label: {
+                                    accountButton("Update Password", icon: "key.fill")
+                                }
+                                .disabled(auth.isLoading)
+
+                            } else if auth.isSignedIn {
                                 Label("SIGNED IN", systemImage: "checkmark.shield.fill")
                                     .font(.headline)
                                     .foregroundStyle(ZyroAdminStyle.accent)
@@ -178,6 +230,7 @@ struct AccountView: View {
                                     accountButton("Sign Out", icon: "rectangle.portrait.and.arrow.right")
                                 }
                                 .disabled(auth.isLoading)
+
                             } else {
                                 Text("Sign in or create your Zyro account")
                                     .font(.headline)
@@ -248,6 +301,11 @@ struct AccountView: View {
         }
         .task {
             await auth.restoreSession()
+        }
+        .onOpenURL { url in
+            Task {
+                await auth.handleIncomingURL(url)
+            }
         }
         .preferredColorScheme(.dark)
     }
