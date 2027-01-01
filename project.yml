@@ -21,12 +21,7 @@ targets:
     type: application
     platform: iOS
     sources:
-      - path: ZyroOG/AccountStaffViews.swift
-      - path: ZyroOG/SupabaseConfig.swift
       - path: ZyroOG
-        excludes:
-          - AccountStaffViews.swift
-          - SupabaseConfig.swift
     dependencies:
       - package: Supabase
         product: Supabase
